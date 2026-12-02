@@ -1,4 +1,4 @@
-module github.com/tree-sitter-grammars/tree-sitter-xml
+module github.com/wotjr1649/tree-sitter-xml
 
 go 1.22
 

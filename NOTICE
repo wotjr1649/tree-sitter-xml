@@ -1,0 +1,10 @@
+This repository is continued from tree-sitter-grammars/tree-sitter-xml
+(https://github.com/tree-sitter-grammars/tree-sitter-xml) at commit
+5000ae8f22d11fbe93939b05c1e37cf21117162d (package version 0.7.0), from 2026-12-02 onward, with the original's
+history preserved. Later changes of the original are adopted case by case
+(docs/decisions/ADR-0001-continue-from-upstream.md); adopted commits keep their authors.
+
+The original grammar is copyright (c) 2023 ObserverOfTime and licensed under the MIT License; Amaan Qureshi
+contributed to it. See LICENSE for the full permission and copyright notices.
+
+The continuation is copyright (c) 2026 wotjr1649 and licensed under the MIT License.

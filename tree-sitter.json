@@ -3,7 +3,7 @@
     "version": "0.7.0",
     "description": "XML & DTD grammars for tree-sitter",
     "links": {
-      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-xml"
+      "repository": "https://github.com/wotjr1649/tree-sitter-xml"
     },
     "authors": [
       {

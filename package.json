@@ -3,7 +3,7 @@
   "version": "0.7.0",
   "license": "MIT",
   "description": "XML & DTD grammars for tree-sitter",
-  "repository": "tree-sitter-grammars/tree-sitter-xml",
+  "repository": "https://github.com/wotjr1649/tree-sitter-xml",
   "main": "bindings/node",
   "types": "bindings/node",
   "author": {
@@ -17,10 +17,6 @@
       "email": "amaanq12@gmail.com"
     }
   ],
-  "funding": {
-    "url": "https://github.com/sponsors/ObserverOfTime",
-    "type": "github"
-  },
   "keywords": [
     "incremental",
     "parsing",

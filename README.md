@@ -1,13 +1,17 @@
 # tree-sitter-xml
 
-[![CI][ci]](https://github.com/tree-sitter-grammars/tree-sitter-xml/actions)
-[![discord][discord]](https://discord.gg/w7nTvsVJhm)
-[![matrix][matrix]](https://matrix.to/#/#tree-sitter-chat:matrix.org)
-[![npm][npm]](https://www.npmjs.com/package/@tree-sitter-grammars/tree-sitter-xml)
-[![crates][crates]](https://crates.io/crates/tree-sitter-xml)
-[![pypi][pypi]](https://pypi.org/project/tree-sitter-xml/)
+[![CI][ci]](https://github.com/wotjr1649/tree-sitter-xml/actions/workflows/ci.yml)
 
-A tree-sitter parser for XML & DTD files.
+XML and DTD grammars for [tree-sitter](https://github.com/tree-sitter/tree-sitter).
+
+**Origin.** This repository continues from
+[tree-sitter-grammars/tree-sitter-xml](https://github.com/tree-sitter-grammars/tree-sitter-xml) at commit
+`5000ae8` ([ADR-0001](docs/decisions/ADR-0001-continue-from-upstream.md)). Fixes are made here; later changes of
+the original are adopted case by case ([docs/upstream-prs.md](docs/upstream-prs.md)). See [NOTICE](NOTICE).
+
+It is not published to package registries; the `tree-sitter-xml` packages on crates.io, npm and PyPI belong to the
+original repository. From Rust, depend on this repository's crate (`tree-sitter-xml`, with `LANGUAGE_XML` and
+`LANGUAGE_DTD`) as a git dependency together with the `tree-sitter` crate (0.27 series).
 
 ## References
 
@@ -15,16 +19,4 @@ A tree-sitter parser for XML & DTD files.
 - [Associating Schemas with XML documents 1.0](https://www.w3.org/TR/xml-model/)
 - [Associating Style Sheets with XML documents 1.0](https://www.w3.org/TR/xml-stylesheet/)
 
-## Editors
-
-- [x] Neovim
-- [ ] Helix _(has alternatives)_
-- [x] Emacs
-- [ ] Zed
-
-[ci]: https://img.shields.io/github/actions/workflow/status/tree-sitter-grammars/tree-sitter-xml/ci.yml?logo=github&label=CI
-[discord]: https://img.shields.io/discord/1063097320771698699?logo=discord&label=discord
-[matrix]: https://img.shields.io/matrix/tree-sitter-chat%3Amatrix.org?logo=matrix&label=matrix
-[npm]: https://img.shields.io/npm/v/%40tree-sitter-grammars%2Ftree-sitter-xml?logo=npm
-[crates]: https://img.shields.io/crates/v/tree-sitter-xml?logo=rust
-[pypi]: https://img.shields.io/pypi/v/tree-sitter-xml?logo=pypi&logoColor=ffd242
+[ci]: https://img.shields.io/github/actions/workflow/status/wotjr1649/tree-sitter-xml/ci.yml?branch=main&logo=github&label=CI

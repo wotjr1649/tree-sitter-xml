@@ -2,7 +2,7 @@ ifeq ($(OS),Windows_NT)
 $(error Windows is not supported)
 endif
 
-HOMEPAGE_URL := https://github.com/tree-sitter-grammars/tree-sitter-xml
+HOMEPAGE_URL := https://github.com/wotjr1649/tree-sitter-xml
 VERSION := 0.7.0
 
 # repository
