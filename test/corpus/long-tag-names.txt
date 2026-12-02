@@ -152,7 +152,7 @@ Long start tag closed by a different long name of the same length is a mismatch 
 --------------------------------------------------------------------------------
 
 ================================================================================
-40 nested elements with distinct 99-byte names (XML 1.0 3.1 [43] content; the serialized scanner state held fewer than 10)
+40 nested elements with distinct 99-byte names (XML 1.0 3.1 [43] content; the previous scanner state held 10 of them)
 :language(xml)
 ================================================================================
 
