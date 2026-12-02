@@ -70,6 +70,26 @@ mod tests {
             .expect("Error loading XML parser");
     }
 
+    /// XML 1.0 2.6 [16]: a PI ends at the first `?>`, wherever it is (same line, end of input, line breaks in the data).
+    #[test]
+    fn test_pi_ends_at_the_first_close_delimiter() {
+        let mut parser = tree_sitter::Parser::new();
+        parser
+            .set_language(&super::LANGUAGE_XML.into())
+            .expect("Error loading XML parser");
+        for source in [
+            "<?pi d?><r/>",
+            "<?pi d?>  <r/>",
+            "<r/><?pi d?>",
+            "<r><?pi d?>text</r>",
+            "<?pi a?b?><r/>",
+            "<?pi a\nb?><r/>",
+        ] {
+            let tree = parser.parse(source, None).expect("No XML tree");
+            assert!(!tree.root_node().has_error(), "{source:?}: {}", tree.root_node().to_sexp());
+        }
+    }
+
     #[test]
     fn test_can_load_dtd_grammar() {
         let mut parser = tree_sitter::Parser::new();
