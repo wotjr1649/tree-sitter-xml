@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.13)
 project(tree-sitter-xml
         VERSION "0.7.0"
         DESCRIPTION "XML & DTD grammars for tree-sitter"
-        HOMEPAGE_URL "https://github.com/tree-sitter-grammars/tree-sitter-xml"
+        HOMEPAGE_URL "https://github.com/wotjr1649/tree-sitter-xml"
         LANGUAGES C)
 
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
