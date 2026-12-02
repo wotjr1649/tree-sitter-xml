@@ -33,6 +33,7 @@ bound needs the owner's approval.
 ## Versions
 
 Versions follow the semantic-versioning rules in AGENTS.md. The manifests keep the origin's 0.7.0 until a release PR
-sets the version; the owner chooses the first release number then. Tags and any GitHub Release are separate owner
+sets the version. The owner plans the first release made here as v1.0.0 (decided 2026-12-02; recorded in the
+changelog, nothing is tagged). Tags and any GitHub Release are separate owner
 approvals. Registry publishing is disabled: the `tree-sitter-xml` packages on npm, crates.io and PyPI belong to the
 origin, and the origin's publish workflow is removed.
