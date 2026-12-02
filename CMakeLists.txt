@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 
 project(tree-sitter-xml
-        VERSION "0.7.0"
+        VERSION "1.0.0"
         DESCRIPTION "XML & DTD grammars for tree-sitter"
         HOMEPAGE_URL "https://github.com/wotjr1649/tree-sitter-xml"
         LANGUAGES C)
