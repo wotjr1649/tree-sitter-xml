@@ -90,6 +90,36 @@ mod tests {
         }
     }
 
+    /// XML 1.0 3.1 WFC "Element Type Match": names of any length (no length limit in [5] Name) match their end tags,
+    /// also when a tree is reused after an edit (the scanner state is restored from the saved tree).
+    #[test]
+    fn test_long_tag_names_survive_an_incremental_reparse() {
+        let mut parser = tree_sitter::Parser::new();
+        parser
+            .set_language(&super::LANGUAGE_XML.into())
+            .expect("Error loading XML parser");
+        let long: String = (0..100).map(|i| char::from_u32(0xAC00 + i).unwrap()).collect();
+        let source = format!("<{long}>\n  <b>text</b>\n  <{long}x>y</{long}x>\n</{long}>");
+        let old = parser.parse(&source, None).expect("No XML tree");
+        assert!(!old.root_node().has_error(), "{}", old.root_node().to_sexp());
+
+        let mut old = old;
+        let at = source.find("text").unwrap();
+        let edited = source.replacen("text", "other text", 1);
+        old.edit(&tree_sitter::InputEdit {
+            start_byte: at,
+            old_end_byte: at + 4,
+            new_end_byte: at + 10,
+            start_position: tree_sitter::Point::new(1, 5),
+            old_end_position: tree_sitter::Point::new(1, 9),
+            new_end_position: tree_sitter::Point::new(1, 15),
+        });
+        let new = parser.parse(&edited, Some(&old)).expect("No XML tree");
+        let fresh = parser.parse(&edited, None).expect("No XML tree");
+        assert!(!new.root_node().has_error(), "{}", new.root_node().to_sexp());
+        assert_eq!(new.root_node().to_sexp(), fresh.root_node().to_sexp());
+    }
+
     #[test]
     fn test_can_load_dtd_grammar() {
         let mut parser = tree_sitter::Parser::new();
