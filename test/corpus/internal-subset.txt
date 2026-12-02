@@ -1,0 +1,203 @@
+================================================================================
+Internal subset ends right after a markup declaration (XML 1.0 2.8 [28] doctypedecl, [28b] intSubset ::= (markupdecl | DeclSep)*, 3.3 [52] AttlistDecl)
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [<!ATTLIST r b CDATA "x">]><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)
+      (AttlistDecl
+        (Name)
+        (AttDef
+          (Name)
+          (StringType)
+          (DefaultDecl
+            (AttValue))))))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+Entity declaration directly before the closing bracket (XML 1.0 [28b], 4.2 [71] GEDecl)
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [<!ENTITY a "b">]>
+<r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)
+      (GEDecl
+        (Name)
+        (EntityValue))))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+Markup declarations without white space between them (XML 1.0 [28b]: DeclSep is optional between markupdecls)
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [<!ENTITY a "b"><!ENTITY c "d">]><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)
+      (GEDecl
+        (Name)
+        (EntityValue))
+      (GEDecl
+        (Name)
+        (EntityValue))))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+Comment and processing instruction in the internal subset without white space (XML 1.0 [28b], [29] markupdecl: PI | Comment)
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [<!--c--><?p d?>]><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)
+      (Comment)
+      (PI
+        (PITarget))))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+Parameter-entity reference alone and between declarations (XML 1.0 [28b], [28a] DeclSep ::= PEReference | S)
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [%pe;<!ENTITY a "b">%pe;]><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)
+      (PEReference
+        (Name))
+      (GEDecl
+        (Name)
+        (EntityValue))
+      (PEReference
+        (Name))))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+Empty internal subset (XML 1.0 [28b]: zero items; guard)
+:language(xml)
+================================================================================
+
+<!DOCTYPE r []><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+Internal subset with only white space (XML 1.0 [28a] S; guard)
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [ 
+ ]><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+White space around declarations still parses (XML 1.0 [28b]; guard)
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [
+  <!ENTITY a "b">
+  <!ENTITY c "d">
+]>
+<r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)
+      (GEDecl
+        (Name)
+        (EntityValue))
+      (GEDecl
+        (Name)
+        (EntityValue))))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+White space between the closing bracket and the closing angle bracket (XML 1.0 [28] doctypedecl: '[' intSubset ']' S?)
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [<!ENTITY a "b">]  ><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)
+      (GEDecl
+        (Name)
+        (EntityValue))))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+An internal subset must be closed by a bracket (XML 1.0 [28]): declaration without the closing bracket
+:error
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [<!ENTITY a "b">><r/>
+
+--------------------------------------------------------------------------------
