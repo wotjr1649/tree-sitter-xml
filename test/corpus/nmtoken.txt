@@ -1,0 +1,111 @@
+================================================================================
+Enumeration with non-ASCII Nmtokens (XML 1.0 2.3 [7] Nmtoken ::= (NameChar)+; 3.3.1 [59] Enumeration)
+:language(dtd)
+================================================================================
+
+<!ATTLIST a b (값|다른|日本語) "값">
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (AttlistDecl
+    (Name)
+    (AttDef
+      (Name)
+      (Enumeration
+        (Nmtoken)
+        (Nmtoken)
+        (Nmtoken))
+      (DefaultDecl
+        (AttValue)))))
+
+================================================================================
+Nmtoken may start with a NameChar that is not a NameStartChar (XML 1.0 2.3 [4a] NameChar: U+00B7, U+0301, U+203F, digits, hyphen, dot)
+:language(dtd)
+================================================================================
+
+<!ATTLIST a b (·a|́b|‿c|1d|-e|.f) "1d">
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (AttlistDecl
+    (Name)
+    (AttDef
+      (Name)
+      (Enumeration
+        (Nmtoken)
+        (Nmtoken)
+        (Nmtoken)
+        (Nmtoken)
+        (Nmtoken)
+        (Nmtoken))
+      (DefaultDecl
+        (AttValue)))))
+
+================================================================================
+Nmtoken with a supplementary-plane character (XML 1.0 2.3 [4] NameStartChar: [#x10000-#xEFFFF])
+:language(dtd)
+================================================================================
+
+<!ATTLIST a b (𠀀x|y𠀀) "y">
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (AttlistDecl
+    (Name)
+    (AttDef
+      (Name)
+      (Enumeration
+        (Nmtoken)
+        (Nmtoken))
+      (DefaultDecl
+        (AttValue)))))
+
+================================================================================
+ASCII Nmtokens are unchanged (XML 1.0 2.3 [7])
+:language(dtd)
+================================================================================
+
+<!ATTLIST a b (a|b-c.d:e_f1·g|_h) "a">
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (AttlistDecl
+    (Name)
+    (AttDef
+      (Name)
+      (Enumeration
+        (Nmtoken)
+        (Nmtoken)
+        (Nmtoken))
+      (DefaultDecl
+        (AttValue)))))
+
+================================================================================
+Enumeration with non-ASCII Nmtokens in the internal subset of a DOCTYPE (XML 1.0 2.8 [28] doctypedecl, 3.3.1 [59])
+:language(xml)
+================================================================================
+
+<!DOCTYPE r [<!ATTLIST r b (값|다른) "값"> ]><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)
+      (AttlistDecl
+        (Name)
+        (AttDef
+          (Name)
+          (Enumeration
+            (Nmtoken)
+            (Nmtoken))
+          (DefaultDecl
+            (AttValue))))))
+  (element
+    (EmptyElemTag
+      (Name))))
