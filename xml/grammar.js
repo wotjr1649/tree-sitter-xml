@@ -103,21 +103,18 @@ export default grammar({
       O($._S),
       O(seq(
         '[',
-        O(choice(
-          $._intSubset,
-          $._S
-        )),
+        O($._intSubset),
         ']',
         O($._S)
       )),
       '>'
     ),
 
-    _intSubset: $ => c.rseq1(
-      O($._S),
+    // XML 1.0 [28b]: (markupdecl | DeclSep)*, white space between the items is optional
+    _intSubset: $ => repeat1(choice(
       $._markupdecl,
       $._DeclSep
-    ),
+    )),
 
     element: $ => choice(
       $.EmptyElemTag,
