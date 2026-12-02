@@ -1,5 +1,5 @@
 ================================================================================
-XML Hangul attribute names and namespace prefixes
+XML Hangul attribute names and namespace prefixes (XML 1.0 3.1 [41] Attribute, 2.3 [5] Name with [4] NameStartChar U+3001-U+D7FF; three different names, WFC Unique Att Spec)
 :language(xml)
 ================================================================================
 
@@ -26,7 +26,7 @@ XML Hangul attribute names and namespace prefixes
       (Name))))
 
 ================================================================================
-XML other non-ASCII names
+XML other non-ASCII names (XML 1.0 2.8 [28] doctypedecl, 4.2 [71] GEDecl, 4.1 [68] EntityRef; [4] U+00E9, U+65E5, U+20000 and [4a] U+00B7)
 :language(xml)
 ================================================================================
 
@@ -69,7 +69,7 @@ XML other non-ASCII names
       (Name))))
 
 ================================================================================
-XML ASCII name characters are unchanged
+XML ASCII name characters are unchanged (XML 1.0 2.3 [4] [4a]: hyphen, dot, colon, underscore, digits and U+00B7 inside a name, underscore as the first character)
 :language(xml)
 ================================================================================
 
@@ -92,7 +92,7 @@ XML ASCII name characters are unchanged
         (AttValue)))))
 
 ================================================================================
-DTD non-ASCII names
+DTD non-ASCII names (XML 1.0 3.2 [45] elementdecl, 3.3 [52] AttlistDecl, 4.2 [71] GEDecl, 2.3 [5] Name)
 :language(dtd)
 ================================================================================
 

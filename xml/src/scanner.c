@@ -67,10 +67,12 @@ static Tag scan_tag_name(TSLexer *lexer) {
     Tag tag_name;
     memset(&tag_name, 0, sizeof tag_name);
     tag_name.hash = FNV_OFFSET;
-    if (is_valid_name_start_char(lexer->lookahead)) {
-        push_code_point(&tag_name, lexer->lookahead);
-        advance(lexer);
+    // XML 1.0 [5]: a name starts with a NameStartChar; a NameChar such as a digit does not start one
+    if (!is_valid_name_start_char(lexer->lookahead)) {
+        return tag_name;
     }
+    push_code_point(&tag_name, lexer->lookahead);
+    advance(lexer);
     while (is_valid_name_char(lexer->lookahead)) {
         push_code_point(&tag_name, lexer->lookahead);
         advance(lexer);

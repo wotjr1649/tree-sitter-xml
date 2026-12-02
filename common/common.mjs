@@ -72,7 +72,7 @@ export const rseq1 = (...rules) => repeat1(seq(...rules));
 
 const O = optional;
 
-// XML 1.0 NameStartChar without ':' (the upstream rule also excluded it); supplementary planes need the 'u' flag.
+// XML 1.0 [4] NameStartChar without ':' (the Name token adds it below); supplementary planes need the 'u' flag.
 const name_start = String.raw`a-zA-Z_\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}`;
 
 // XML 1.0 [4a] NameChar (also the whole of Nmtoken, [7]): NameStartChar plus ':', digits, '.', '-', U+00B7, U+0300-U+036F and U+203F-U+2040.
@@ -315,7 +315,7 @@ export const rules = {
 
     _S: _ => /[ \t\r\n]+/,
 
-    Name: _ => new RegExp(`[${name_start}][${name_char}]*`, 'u'),
+    Name: _ => new RegExp(`[${name_start}:][${name_char}]*`, 'u'),
 
     Nmtoken: _ => new RegExp(`[${name_char}]+`, 'u'),
 
