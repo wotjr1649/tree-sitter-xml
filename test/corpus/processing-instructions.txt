@@ -136,3 +136,26 @@ DTD PI followed by a declaration on the same line (XML 1.0 2.6 [16], 3 [29] mark
   (elementdecl
     (Name)
     (contentspec)))
+
+================================================================================
+PI ends at the first ?> and the rest is character data (XML 1.0 2.6 [16]; 2.4 [14]: only the string ]]> is excluded from CharData); this input was an :error test in errors.txt
+:language(xml)
+================================================================================
+
+<error>
+<?bar is ?> invalid?>
+</error>
+
+--------------------------------------------------------------------------------
+
+(document
+  (element
+    (STag
+      (Name))
+    (content
+      (CharData)
+      (PI
+        (PITarget))
+      (CharData))
+    (ETag
+      (Name))))
