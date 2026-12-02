@@ -114,8 +114,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tree-sitter"
           node -e 'const {dirname}=require("path"); require("fs").writeFileSync(process.argv[1], JSON.stringify({"parser-directories": [dirname(process.cwd())]}))' "$RUNNER_TEMP/tree-sitter/config.json"
           export TREE_SITTER_DIR="$RUNNER_TEMP/tree-sitter"
+          # "tree-sitter fuzz" runs the corpus entries of one language: the first grammar from the checkout (xml),
+          # and dtd from its own library.
+          tree-sitter build -o "$RUNNER_TEMP/dtd-fuzz.lib" dtd
           log="$RUNNER_TEMP/fuzz.log"
-          timeout --kill-after=10s 120s tree-sitter fuzz --edits 3 --iterations 10 2>&1 | tee "$log"
+          {
+            timeout --kill-after=10s 120s tree-sitter fuzz --edits 3 --iterations 10 2>&1
+            timeout --kill-after=10s 120s tree-sitter fuzz --lib-path "$RUNNER_TEMP/dtd-fuzz.lib" --lang-name dtd --edits 3 --iterations 10 2>&1
+          } | tee "$log"
           # CLI 0.27.2 logs corpus failures without returning a nonzero status.
           if grep -Eq '^[1-9][0-9]* (xml|dtd) corpus tests failed fuzzing$' "$log"; then
             echo "::error::Corpus fuzzing failed (see case and seed above)"
