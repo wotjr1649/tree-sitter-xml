@@ -2,40 +2,71 @@
 #include "../../common/scanner.h"
 #include "tree_sitter/array.h"
 
+#include <stdint.h>
 #include <string.h>
 
-typedef Array(char) String;
+/// Names of up to INLINE_NAME_MAX bytes are kept, compared and serialized as bytes. Longer names are kept as their
+/// length in bytes and a 64-bit FNV-1a hash of all their bytes, so a name of any length matches its end tag; two
+/// different names of the same length and the same hash would be taken for equal (see docs/limitations.md).
+#define INLINE_NAME_MAX 32
 
-typedef Array(String) Vector;
+/// Marks a hashed entry in the serialized state; inline entries start with their length (at most INLINE_NAME_MAX)
+#define HASHED_ENTRY 0xFF
 
-static inline bool string_eq(String *a, String *b) {
-    if (a->size != b->size) {
+#define FNV_OFFSET 0xcbf29ce484222325ULL
+#define FNV_PRIME 0x100000001b3ULL
+
+typedef struct {
+    uint32_t length;
+    uint64_t hash;
+    char name[INLINE_NAME_MAX];
+} Tag;
+
+typedef Array(Tag) Vector;
+
+static inline bool tag_eq(const Tag *a, const Tag *b) {
+    if (a->length != b->length) {
         return false;
     }
-    return memcmp(a->contents, b->contents, a->size) == 0;
+    if (a->length <= INLINE_NAME_MAX) {
+        return memcmp(a->name, b->name, a->length) == 0;
+    }
+    return a->hash == b->hash;
+}
+
+static inline void tag_push_byte(Tag *tag, uint8_t byte) {
+    if (tag->length < INLINE_NAME_MAX) {
+        tag->name[tag->length] = (char)byte;
+    }
+    if (tag->length < UINT32_MAX) {
+        tag->length++;
+    }
+    tag->hash = (tag->hash ^ byte) * FNV_PRIME;
 }
 
 /// Append a code point as UTF-8, so names that differ only above the low byte stay distinct
-static void push_code_point(String *s, int32_t c) {
+static void push_code_point(Tag *tag, int32_t c) {
     if (c < 0x80) {
-        array_push(s, (char)c);
+        tag_push_byte(tag, (uint8_t)c);
     } else if (c < 0x800) {
-        array_push(s, (char)(0xC0 | (c >> 6)));
-        array_push(s, (char)(0x80 | (c & 0x3F)));
+        tag_push_byte(tag, (uint8_t)(0xC0 | (c >> 6)));
+        tag_push_byte(tag, (uint8_t)(0x80 | (c & 0x3F)));
     } else if (c < 0x10000) {
-        array_push(s, (char)(0xE0 | (c >> 12)));
-        array_push(s, (char)(0x80 | ((c >> 6) & 0x3F)));
-        array_push(s, (char)(0x80 | (c & 0x3F)));
+        tag_push_byte(tag, (uint8_t)(0xE0 | (c >> 12)));
+        tag_push_byte(tag, (uint8_t)(0x80 | ((c >> 6) & 0x3F)));
+        tag_push_byte(tag, (uint8_t)(0x80 | (c & 0x3F)));
     } else {
-        array_push(s, (char)(0xF0 | (c >> 18)));
-        array_push(s, (char)(0x80 | ((c >> 12) & 0x3F)));
-        array_push(s, (char)(0x80 | ((c >> 6) & 0x3F)));
-        array_push(s, (char)(0x80 | (c & 0x3F)));
+        tag_push_byte(tag, (uint8_t)(0xF0 | (c >> 18)));
+        tag_push_byte(tag, (uint8_t)(0x80 | ((c >> 12) & 0x3F)));
+        tag_push_byte(tag, (uint8_t)(0x80 | ((c >> 6) & 0x3F)));
+        tag_push_byte(tag, (uint8_t)(0x80 | (c & 0x3F)));
     }
 }
 
-static String scan_tag_name(TSLexer *lexer) {
-    String tag_name = array_new();
+static Tag scan_tag_name(TSLexer *lexer) {
+    Tag tag_name;
+    memset(&tag_name, 0, sizeof tag_name);
+    tag_name.hash = FNV_OFFSET;
     if (is_valid_name_start_char(lexer->lookahead)) {
         push_code_point(&tag_name, lexer->lookahead);
         advance(lexer);
@@ -48,9 +79,8 @@ static String scan_tag_name(TSLexer *lexer) {
 }
 
 static bool scan_start_tag_name(Vector *tags, TSLexer *lexer) {
-    String tag_name = scan_tag_name(lexer);
-    if (tag_name.size == 0) {
-        array_delete(&tag_name);
+    Tag tag_name = scan_tag_name(lexer);
+    if (tag_name.length == 0) {
         return false;
     }
 
@@ -60,20 +90,17 @@ static bool scan_start_tag_name(Vector *tags, TSLexer *lexer) {
 }
 
 static bool scan_end_tag_name(Vector *tags, TSLexer *lexer) {
-    String tag_name = scan_tag_name(lexer);
-    if (tag_name.size == 0) {
-        array_delete(&tag_name);
+    Tag tag_name = scan_tag_name(lexer);
+    if (tag_name.length == 0) {
         return false;
     }
 
-    if (tags->size > 0 && string_eq(array_back(tags), &tag_name)) {
-        String last_tag = array_pop(tags);
-        array_delete(&last_tag);
+    if (tags->size > 0 && tag_eq(array_back(tags), &tag_name)) {
+        (void)array_pop(tags);
         lexer->result_symbol = END_TAG_NAME;
     } else {
         lexer->result_symbol = ERRONEOUS_END_NAME;
     }
-    array_delete(&tag_name);
     return lexer->result_symbol == END_TAG_NAME;
 }
 
@@ -81,8 +108,7 @@ static bool scan_self_closing_tag_delimiter(Vector *tags, TSLexer *lexer) {
     advance(lexer);
     advance_if_eq(lexer, '>');
     if (tags->size > 0) {
-        String last_tag = array_pop(tags);
-        array_delete(&last_tag);
+        (void)array_pop(tags);
         lexer->result_symbol = SELF_CLOSING_TAG_DELIMITER;
     }
     return true;
@@ -215,13 +241,13 @@ void *tree_sitter_xml_external_scanner_create() {
 
 void tree_sitter_xml_external_scanner_destroy(void *payload) {
     Vector *tags = (Vector *)payload;
-    for (uint32_t i = 0; i < tags->size; ++i) {
-        array_delete(array_get(tags, i));
-    }
     array_delete(tags);
     ts_free(tags);
 }
 
+/// State: u32 serialized tag count, u32 tag count, then per tag either one length byte (at most INLINE_NAME_MAX) and
+/// that many name bytes, or HASHED_ENTRY, the u32 length and the u64 hash. Tags that do not fit the buffer (the
+/// innermost ones) are dropped and come back as empty tags that match no end tag.
 unsigned tree_sitter_xml_external_scanner_serialize(void *payload, char *buffer) {
     Vector *tags = (Vector *)payload;
     uint32_t tag_count = tags->size > UINT16_MAX ? UINT16_MAX : tags->size;
@@ -231,20 +257,23 @@ unsigned tree_sitter_xml_external_scanner_serialize(void *payload, char *buffer)
     size += sizeof tag_count;
 
     for (; serialized_tag_count < tag_count; ++serialized_tag_count) {
-        String *tag = array_get(tags, serialized_tag_count);
-        uint32_t name_length = tag->size;
-        if (name_length > UINT8_MAX) {
-            name_length = UINT8_MAX;
-        }
-        if (size + 2 + name_length >= TREE_SITTER_SERIALIZATION_BUFFER_SIZE) {
+        const Tag *tag = array_get(tags, serialized_tag_count);
+        bool hashed = tag->length > INLINE_NAME_MAX;
+        uint32_t entry_size = hashed ? 1 + sizeof tag->length + sizeof tag->hash : 1 + tag->length;
+        if (size + entry_size + 1 >= TREE_SITTER_SERIALIZATION_BUFFER_SIZE) {
             break;
         }
-        buffer[size++] = (char)name_length;
-        if (name_length > 0) {
-            memcpy(&buffer[size], tag->contents, name_length);
+        if (hashed) {
+            buffer[size++] = (char)HASHED_ENTRY;
+            memcpy(&buffer[size], &tag->length, sizeof tag->length);
+            size += sizeof tag->length;
+            memcpy(&buffer[size], &tag->hash, sizeof tag->hash);
+            size += sizeof tag->hash;
+        } else {
+            buffer[size++] = (char)tag->length;
+            memcpy(&buffer[size], tag->name, tag->length);
+            size += tag->length;
         }
-        array_delete(tag);
-        size += name_length;
     }
 
     memcpy(&buffer[0], &serialized_tag_count, sizeof serialized_tag_count);
@@ -254,9 +283,6 @@ unsigned tree_sitter_xml_external_scanner_serialize(void *payload, char *buffer)
 void tree_sitter_xml_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     Vector *tags = (Vector *)payload;
 
-    for (unsigned i = 0; i < tags->size; ++i) {
-        array_delete(array_get(tags, i));
-    }
     array_clear(tags);
 
     if (length == 0) return;
@@ -272,20 +298,29 @@ void tree_sitter_xml_external_scanner_deserialize(void *payload, const char *buf
     array_reserve(tags, tag_count);
 
     uint32_t iter = 0;
-    for (; iter < serialized_tag_count; ++iter) {
-        String tag = array_new();
-        tag.size = (uint8_t)buffer[size++];
-        if (tag.size > 0) {
-            array_reserve(&tag, tag.size + 1);
-            memcpy(tag.contents, &buffer[size], tag.size);
-            size += tag.size;
+    for (; iter < serialized_tag_count && size < length; ++iter) {
+        Tag tag;
+        memset(&tag, 0, sizeof tag);
+        uint8_t first = (uint8_t)buffer[size++];
+        if (first == HASHED_ENTRY) {
+            if (size + sizeof tag.length + sizeof tag.hash > length) break;
+            memcpy(&tag.length, &buffer[size], sizeof tag.length);
+            size += sizeof tag.length;
+            memcpy(&tag.hash, &buffer[size], sizeof tag.hash);
+            size += sizeof tag.hash;
+        } else if (first <= INLINE_NAME_MAX && size + first <= length) {
+            tag.length = first;
+            memcpy(tag.name, &buffer[size], first);
+            size += first;
+        } else {
+            break;
         }
         array_push(tags, tag);
     }
-    // add zero tags if we didn't read enough, this is because the
-    // buffer had no more room but we held more tags.
-    for (; iter < tag_count; ++iter) {
-        String tag = array_new();
+    // add empty tags for the ones that did not fit the buffer
+    for (; tags->size < tag_count;) {
+        Tag tag;
+        memset(&tag, 0, sizeof tag);
         array_push(tags, tag);
     }
 }

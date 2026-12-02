@@ -13,6 +13,10 @@ It is not published to package registries; the `tree-sitter-xml` packages on cra
 original repository. From Rust, depend on this repository's crate (`tree-sitter-xml`, with `LANGUAGE_XML` and
 `LANGUAGE_DTD`) as a git dependency together with the `tree-sitter` crate (0.27 series).
 
+## Limitations
+
+See [docs/limitations.md](docs/limitations.md) (the scanner's tag stack: nesting depth and the comparison of long tag names).
+
 ## References
 
 - [Extensible Markup Language (XML) 1.0](https://www.w3.org/TR/xml/)
