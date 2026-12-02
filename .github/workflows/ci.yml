@@ -74,11 +74,13 @@ jobs:
         shell: bash
         run: |
           expected=$(cat test/corpus/*.txt | grep -c '^:language(')
-          tree-sitter test --json-summary > "$RUNNER_TEMP/summary.json"
+          # Keep going on a nonzero exit so that the summary is checked and the failures are shown.
+          status=0
+          tree-sitter test --json-summary > "$RUNNER_TEMP/summary.json" || status=$?
           total=$(node -p 'require(process.argv[1]).parse_stats.total_parses' "$RUNNER_TEMP/summary.json")
           failed=$(node -p 'require(process.argv[1]).parse_failures.length' "$RUNNER_TEMP/summary.json")
           echo "corpus entries: $expected, parsed: $total, failures: $failed"
-          if [ "$total" != "$expected" ] || [ "$failed" != 0 ]; then
+          if [ "$status" != 0 ] || [ "$total" != "$expected" ] || [ "$failed" != 0 ]; then
             echo "::error::The corpus did not run completely or has failures"
             tree-sitter test
             exit 1
