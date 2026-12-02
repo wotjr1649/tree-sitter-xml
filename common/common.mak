@@ -3,7 +3,7 @@ $(error Windows is not supported)
 endif
 
 HOMEPAGE_URL := https://github.com/wotjr1649/tree-sitter-xml
-VERSION := 0.7.0
+VERSION := 1.0.0
 
 # repository
 SRC_DIR := src

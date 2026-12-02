@@ -1,6 +1,6 @@
 {
   "name": "@tree-sitter-grammars/tree-sitter-xml",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "license": "MIT",
   "description": "XML & DTD grammars for tree-sitter",
   "repository": "https://github.com/wotjr1649/tree-sitter-xml",
