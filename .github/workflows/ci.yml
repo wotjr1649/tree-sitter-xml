@@ -158,7 +158,7 @@ jobs:
           sparse-checkout: org.eclipse.lemminx/src/test/resources
           ref: d1e719c88a8b3c1a0debf437c3b5758d7eb22422
       - name: Parse examples
-        uses: tree-sitter/parse-action@v4
+        uses: tree-sitter/parse-action@v5
         with:
           files: |-
             examples/lemminx/org.eclipse.lemminx/src/test/resources/catalogs/
