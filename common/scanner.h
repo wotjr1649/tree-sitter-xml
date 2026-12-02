@@ -1,7 +1,7 @@
 #pragma once
 
 #include "tree_sitter/parser.h"
-#include <wctype.h>
+#include <stdint.h>
 
 enum TokenType {
     PI_TARGET,
@@ -32,16 +32,40 @@ enum TokenType {
 /// Advance the lexer to the next token
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
-/// Check if the character is valid in a name
-/// TODO: explicitly follow https://www.w3.org/TR/xml11/#NT-Name
-static inline bool is_valid_name_char(wchar_t chr) {
-    return iswalnum(chr) || chr == '_' || chr == ':' || chr == '.' || chr == '-' || chr == 0xB7;
+/// A range of code points, both ends included
+typedef struct { int32_t first, last; } CharRange;
+
+/// The XML 1.0 NameStartChar production ('_' and ':' are listed separately)
+/// https://www.w3.org/TR/xml/#NT-NameStartChar
+static const CharRange name_start_ranges[] = {
+    {'A', 'Z'}, {'a', 'z'}, {0xC0, 0xD6}, {0xD8, 0xF6}, {0xF8, 0x2FF}, {0x370, 0x37D}, {0x37F, 0x1FFF},
+    {0x200C, 0x200D}, {0x2070, 0x218F}, {0x2C00, 0x2FEF}, {0x3001, 0xD7FF}, {0xF900, 0xFDCF},
+    {0xFDF0, 0xFFFD}, {0x10000, 0xEFFFF},
+};
+
+/// The characters NameChar adds to NameStartChar: digits, '-', '.', U+00B7, U+0300-U+036F and U+203F-U+2040
+static const CharRange name_extra_ranges[] = {
+    {'-', '.'}, {'0', '9'}, {0xB7, 0xB7}, {0x300, 0x36F}, {0x203F, 0x2040},
+};
+
+static inline bool in_ranges(const CharRange *ranges, unsigned count, int32_t chr) {
+    for (unsigned i = 0; i < count; ++i) {
+        if (chr >= ranges[i].first && chr <= ranges[i].last) return true;
+    }
+    return false;
 }
 
-/// Check if the character is valid to start a name
-/// TODO: explicitly follow https://www.w3.org/TR/xml11/#NT-NameStartChar
-static inline bool is_valid_name_start_char(wchar_t chr) {
-    return iswalpha(chr) || chr == '_' || chr == ':';
+/// Check if the character is valid to start a name. This is the XML 1.0 NameStartChar, like the `Name` token of the
+/// grammars; it does not depend on the C locale or the width of `wchar_t`.
+static inline bool is_valid_name_start_char(int32_t chr) {
+    return chr == '_' || chr == ':' ||
+           in_ranges(name_start_ranges, sizeof name_start_ranges / sizeof *name_start_ranges, chr);
+}
+
+/// Check if the character is valid in a name (the XML 1.0 NameChar)
+static inline bool is_valid_name_char(int32_t chr) {
+    return is_valid_name_start_char(chr) ||
+           in_ranges(name_extra_ranges, sizeof name_extra_ranges / sizeof *name_extra_ranges, chr);
 }
 
 /// Check if the lexer matches the given word
