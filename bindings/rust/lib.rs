@@ -120,6 +120,49 @@ mod tests {
         assert_eq!(new.root_node().to_sexp(), fresh.root_node().to_sexp());
     }
 
+    /// XML 1.0 2.3 [4] NameStartChar and [4a] NameChar at every range edge: a tag name, an attribute name and a PI target
+    /// parse without an error exactly when the specification allows the character in that position.
+    #[test]
+    fn test_name_characters_follow_the_specification() {
+        const START: [(u32, u32); 15] = [
+            (0x3A, 0x3A), (0x41, 0x5A), (0x5F, 0x5F), (0x61, 0x7A), (0xC0, 0xD6), (0xD8, 0xF6), (0xF8, 0x2FF),
+            (0x370, 0x37D), (0x37F, 0x1FFF), (0x200C, 0x200D), (0x2070, 0x218F), (0x2C00, 0x2FEF), (0x3001, 0xD7FF),
+            (0xF900, 0xFDCF), (0xFDF0, 0xFFFD),
+        ];
+        const EXTRA: [(u32, u32); 5] = [(0x2D, 0x2E), (0x30, 0x39), (0xB7, 0xB7), (0x300, 0x36F), (0x203F, 0x2040)];
+        let in_ranges = |ranges: &[(u32, u32)], c: u32| ranges.iter().any(|&(a, b)| c >= a && c <= b);
+        let is_start = |c: u32| in_ranges(&START, c) || (0x10000..=0xEFFFF).contains(&c);
+        let is_name_char = |c: u32| is_start(c) || in_ranges(&EXTRA, c);
+
+        let mut parser = tree_sitter::Parser::new();
+        parser
+            .set_language(&super::LANGUAGE_XML.into())
+            .expect("Error loading XML parser");
+        let mut chars = vec![];
+        for (a, b) in START.iter().chain(EXTRA.iter()).chain([(0x10000, 0xEFFFF)].iter()) {
+            chars.extend([a.wrapping_sub(1), *a, *b, b + 1]);
+        }
+        chars.extend([0x2F, 0x3B, 0x40, 0x5B, 0x60, 0x7B, 0xD7, 0xF7, 0x37E, 0x2000, 0x2FF0, 0xFFFE, 0xF0000]);
+        for c in chars.into_iter().filter_map(char::from_u32) {
+            let n = c as u32;
+            // '<', '>', '&', quotes, '=', '/', '?' and white space are markup: skip them
+            if matches!(n, 0x9 | 0xA | 0xD | 0x20 | 0x22 | 0x26 | 0x27 | 0x2F | 0x3C | 0x3D | 0x3E | 0x3F) {
+                continue;
+            }
+            for (what, source, expected) in [
+                ("tag name start", format!("<{c}>x</{c}>"), is_start(n)),
+                ("tag name inside", format!("<a{c}>x</a{c}>"), is_name_char(n)),
+                ("attribute name start", format!("<a {c}=\"1\"/>"), is_start(n)),
+                ("attribute name inside", format!("<a a{c}=\"1\"/>"), is_name_char(n)),
+                ("PI target start", format!("<?{c} d?>\n<r/>"), is_start(n)),
+                ("PI target inside", format!("<?a{c} d?>\n<r/>"), is_name_char(n)),
+            ] {
+                let tree = parser.parse(&source, None).expect("No XML tree");
+                assert_eq!(!tree.root_node().has_error(), expected, "{what}: U+{n:04X}");
+            }
+        }
+    }
+
     #[test]
     fn test_can_load_dtd_grammar() {
         let mut parser = tree_sitter::Parser::new();

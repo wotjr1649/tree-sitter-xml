@@ -1,5 +1,5 @@
 ================================================================================
-XML Hangul tag pair
+XML Hangul tag pair (XML 1.0 3.1 [39] element, [40] STag, [42] ETag: equal names match, WFC Element Type Match)
 :language(xml)
 ================================================================================
 
@@ -22,7 +22,7 @@ XML Hangul tag pair
       (Name))))
 
 ================================================================================
-End tag sharing the low byte of every start tag code point (non-ASCII twin)
+End tag sharing the low byte of every start tag code point (non-ASCII twin): U+AC41 and U+AD41 are different names, WFC Element Type Match (XML 1.0 3.1)
 :error
 :language(xml)
 ================================================================================
@@ -32,7 +32,7 @@ End tag sharing the low byte of every start tag code point (non-ASCII twin)
 --------------------------------------------------------------------------------
 
 ================================================================================
-End tag sharing the low byte of every start tag code point (ASCII twin)
+End tag sharing the low byte of every start tag code point (ASCII twin): xA and x걁 are different names, WFC Element Type Match (XML 1.0 3.1)
 :error
 :language(xml)
 ================================================================================
