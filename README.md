@@ -13,6 +13,14 @@ It is not published to package registries; the `tree-sitter-xml` packages on cra
 original repository. From Rust, depend on this repository's crate (`tree-sitter-xml`, with `LANGUAGE_XML` and
 `LANGUAGE_DTD`) as a git dependency together with the `tree-sitter` crate (0.27 series).
 
+## What is tested
+
+Only the C parsers and the Rust binding are tested in this repository: the corpus, highlight and fuzz runs of the
+`tree-sitter` CLI on the generated C parsers, the example parse in CI, and `cargo test` of `bindings/rust` with the
+`tree-sitter` crate 0.27. The Node, Python, Swift and Go bindings (and the CMake, Make and other packaging files) are
+kept from the original repository but are not built, run or verified here, and nothing in this repository claims that
+they work.
+
 ## Limitations
 
 See [docs/limitations.md](docs/limitations.md) (the scanner's tag stack: nesting depth and the comparison of long tag names).
