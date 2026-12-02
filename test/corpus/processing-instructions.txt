@@ -1,0 +1,138 @@
+================================================================================
+PI with data followed by the root element on the same line (XML 1.0 2.6 [16], 2.8 [22] prolog, [27] Misc)
+:language(xml)
+================================================================================
+
+<?pi d?><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (PI
+      (PITarget)))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+PI followed by spaces and the root element on the same line (XML 1.0 2.8 [22] prolog, [27] Misc: PI | S)
+:language(xml)
+================================================================================
+
+<?pi d?>  <r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (PI
+      (PITarget)))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+PI without data followed by the root element on the same line (XML 1.0 2.6 [16]: the data is optional)
+:language(xml)
+================================================================================
+
+<?pi?><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (PI
+      (PITarget)))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+PI after the root element (XML 1.0 2.1 [1] document: Misc* after the element; guard, the missing final newline is covered by the Rust test)
+:language(xml)
+================================================================================
+
+<r/><?pi d?>
+
+--------------------------------------------------------------------------------
+
+(document
+  (element
+    (EmptyElemTag
+      (Name)))
+  (PI
+    (PITarget)))
+
+================================================================================
+PI in element content followed by text on the same line (XML 1.0 3.1 [43] content: PI CharData?)
+:language(xml)
+================================================================================
+
+<r><?pi d?>text</r>
+
+--------------------------------------------------------------------------------
+
+(document
+  (element
+    (STag
+      (Name))
+    (content
+      (PI
+        (PITarget))
+      (CharData))
+    (ETag
+      (Name))))
+
+================================================================================
+PI data may contain a question mark that does not end the PI (XML 1.0 2.6 [16]: only the string ?> ends it)
+:language(xml)
+================================================================================
+
+<?pi a?b?>
+<r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (PI
+      (PITarget)))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+PI data may span lines (XML 1.0 2.6 [16]: Char includes line breaks, 2.2 [2])
+:language(xml)
+================================================================================
+
+<?pi a
+b?><r/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (PI
+      (PITarget)))
+  (element
+    (EmptyElemTag
+      (Name))))
+
+================================================================================
+DTD PI followed by a declaration on the same line (XML 1.0 2.6 [16], 3 [29] markupdecl, 2.8 [31] extSubsetDecl)
+:language(dtd)
+================================================================================
+
+<?pi d?><!ELEMENT a EMPTY>
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (PI
+    (PITarget))
+  (elementdecl
+    (Name)
+    (contentspec)))
