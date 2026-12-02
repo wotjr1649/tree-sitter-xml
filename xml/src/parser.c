@@ -1612,8 +1612,8 @@ static const TSSymbol ts_supertype_map_entries[] = {
 };
 
 static const TSCharacterRange sym_Name_character_set_1[] = {
-  {'A', 'Z'}, {'_', '_'}, {'a', 'z'}, {0xc0, 0xd6}, {0xd8, 0xf6}, {0xf8, 0x2ff}, {0x370, 0x37d}, {0x37f, 0x1fff},
-  {0x200c, 0x200d}, {0x2070, 0x218f}, {0x2c00, 0x2fef}, {0x3001, 0xd7ff}, {0xf900, 0xfdcf}, {0xfdf0, 0xfffd}, {0x10000, 0xeffff},
+  {':', ':'}, {'A', 'Z'}, {'_', '_'}, {'a', 'z'}, {0xc0, 0xd6}, {0xd8, 0xf6}, {0xf8, 0x2ff}, {0x370, 0x37d},
+  {0x37f, 0x1fff}, {0x200c, 0x200d}, {0x2070, 0x218f}, {0x2c00, 0x2fef}, {0x3001, 0xd7ff}, {0xf900, 0xfdcf}, {0xfdf0, 0xfffd}, {0x10000, 0xeffff},
 };
 
 static const TSCharacterRange sym_Name_character_set_2[] = {
@@ -1672,12 +1672,14 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
           ('a' <= lookahead && lookahead <= 'f')) ADVANCE(69);
       if (('G' <= lookahead && lookahead <= 'Z') ||
           ('g' <= lookahead && lookahead <= 'z')) ADVANCE(70);
-      if (('-' <= lookahead && lookahead <= ':') ||
+      if (lookahead == '-' ||
+          lookahead == '.' ||
           lookahead == 0xb7 ||
           (0x300 <= lookahead && lookahead <= 0x36f) ||
           lookahead == 0x203f ||
           lookahead == 0x2040) ADVANCE(71);
       if (lookahead != 0 &&
+          (lookahead < '%' || '?' < lookahead) &&
           lookahead != '_' &&
           (lookahead < 0xc0 || 0xd6 < lookahead) &&
           (lookahead < 0xd8 || 0xf6 < lookahead) &&
@@ -1691,7 +1693,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
           (lookahead < 0xf900 || 0xfdcf < lookahead) &&
           (lookahead < 0xfdf0 || 0xfffd < lookahead) &&
           (lookahead < 0x10000 || 0xeffff < lookahead)) ADVANCE(60);
-      if (('_' <= lookahead && lookahead <= 0xeffff)) ADVANCE(72);
+      if ((':' <= lookahead && lookahead <= 0xeffff)) ADVANCE(72);
       END_STATE();
     case 1:
       ADVANCE_MAP(
@@ -1716,7 +1718,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
         ' ', 95,
       );
       if (('0' <= lookahead && lookahead <= '9')) ADVANCE(134);
-      if (set_contains(sym_Name_character_set_1, 15, lookahead)) ADVANCE(127);
+      if (set_contains(sym_Name_character_set_1, 16, lookahead)) ADVANCE(127);
       END_STATE();
     case 2:
       if (lookahead == '"') ADVANCE(46);
@@ -1762,7 +1764,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
           lookahead == '\n' ||
           lookahead == '\r' ||
           lookahead == ' ') ADVANCE(95);
-      if (set_contains(sym_Name_character_set_1, 15, lookahead)) ADVANCE(127);
+      if (set_contains(sym_Name_character_set_1, 16, lookahead)) ADVANCE(127);
       END_STATE();
     case 11:
       if (lookahead == 'A') ADVANCE(32);
@@ -1893,7 +1895,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
         '\r', 95,
         ' ', 95,
       );
-      if (set_contains(sym_Name_character_set_1, 15, lookahead)) ADVANCE(127);
+      if (set_contains(sym_Name_character_set_1, 16, lookahead)) ADVANCE(127);
       END_STATE();
     case 42:
       ACCEPT_TOKEN(ts_builtin_sym_end);
