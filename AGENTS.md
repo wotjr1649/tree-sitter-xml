@@ -3,7 +3,8 @@
 This owner-maintained XML and DTD grammar continues from tree-sitter-grammars/tree-sitter-xml. See
 [ADR-0001](docs/decisions/ADR-0001-continue-from-upstream.md) for the baseline and the rules for later upstream changes.
 It is consumed from Rust through the official `tree-sitter` crate (0.27 series) as a git dependency on this
-repository's crate (`bindings/rust`).
+repository's crate (`bindings/rust`). It is in maintenance mode and carries only the Rust binding
+([ADR-0002](docs/decisions/ADR-0002-rust-only-bindings.md)); do not add other language bindings or their build files.
 
 ## Rules
 
@@ -18,15 +19,15 @@ repository's crate (`bindings/rust`).
   regenerate, compare full CSTs of every corpus input before and after (`node scripts/compare-cst.mjs <before-dir>
   <after-dir>`) and record the generated-code difference. Identical trees are a patch release; otherwise follow the
   SemVer rules below.
-- The ABI is in `ci/tree-sitter-abi.txt`; the CI generate command and the `CMakeLists.txt` default read it. Runtime
-  lower bounds are in the binding manifests (npm peer, Python extra, Cargo dev-dependency range). Changing the ABI or a
+- The ABI is in `ci/tree-sitter-abi.txt`; the CI generate command reads it. The runtime lower bound is the Cargo
+  dev-dependency range. Changing the ABI or a
   runtime lower bound needs the owner's approval and a major release.
 - Corpus tests are in `test/corpus`. Write the `:error` / `:language(xml|dtd)` attributes on the lines directly below
   the test name: CLI 0.27.2 silently skips an entry with a blank line between them. Always check the "Total parses"
   count of `tree-sitter test` (CI compares it with the number of entries). `:language(...)` needs a parser-directory
   config; see the "Set up the parser directory" step of `.github/workflows/ci.yml` for the recipe, or pass
   `--config-path` to `tree-sitter test` (`TREE_SITTER_DIR` for `tree-sitter fuzz`).
-- Releases are `vMAJOR.MINOR.PATCH` tags; no release exists yet. Record every release in `CHANGELOG.md`. Valid input is
+- Releases are `vMAJOR.MINOR.PATCH` tags; v1.0.0 is released. Record every release in `CHANGELOG.md`. Valid input is
   input that is well-formed under XML 1.0 (or valid DTD syntax for the `dtd` grammar).
   - MAJOR: a node kind, field or supertype subtype is removed or renamed, the CST of valid input that the previous
     release parsed without an error changes, or the ABI or a runtime lower bound changes. Add migration notes.
@@ -34,8 +35,7 @@ repository's crate (`bindings/rust`).
     is an error before and after (`ERROR` and `MISSING` included), and tree-identical performance work.
   - PATCH: build, tooling and documentation changes, and a CLI-pin move with identical trees.
 - The release PR sets the release version in every manifest and its own lockfile entries (`package.json`,
-  `package-lock.json`, `Cargo.toml`, `Cargo.lock`, `pyproject.toml`, `CMakeLists.txt`, `tree-sitter.json`
-  `metadata.version`) and regenerates `src/` because `parser.c` embeds that version. Fix PRs change none of them.
+  `package-lock.json`, `Cargo.toml`, `Cargo.lock`, `tree-sitter.json` `metadata.version`) and regenerates `src/` because `parser.c` embeds that version. Fix PRs change none of them.
 - Keep the grammar names `xml` and `dtd` and the C symbols `tree_sitter_xml` and `tree_sitter_dtd`.
 - Start each fix with a failing corpus case and cite its evidence. Keep existing corpus tests passing unless the fix
   intentionally changes their expectations and records why.

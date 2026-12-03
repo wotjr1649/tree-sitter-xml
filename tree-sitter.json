@@ -53,6 +53,7 @@
     }
   ],
   "bindings": {
+    "rust": true,
     "go": false,
     "swift": false
   }

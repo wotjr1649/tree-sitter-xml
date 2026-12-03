@@ -15,11 +15,11 @@ original repository. From Rust, depend on this repository's crate (`tree-sitter-
 
 ## What is tested
 
-Only the C parsers and the Rust binding are tested in this repository: the corpus, highlight and fuzz runs of the
-`tree-sitter` CLI on the generated C parsers, the example parse in CI, and `cargo test` of `bindings/rust` with the
-`tree-sitter` crate 0.27. The Node, Python, Swift and Go bindings (and the CMake, Make and other packaging files) are
-kept from the original repository but are not built, run or verified here, and nothing in this repository claims that
-they work.
+Only the C parsers and the Rust binding exist and are tested in this repository: the corpus, highlight and fuzz runs
+of the `tree-sitter` CLI on the generated C parsers, the example parse in CI, and `cargo test` of `bindings/rust` with
+the `tree-sitter` crate 0.27. The Node, Python, Swift, Go and C bindings and their packaging files (CMake, Make,
+`binding.gyp`, `setup.py`, `pyproject.toml`, `Package.swift`, `go.mod`) were removed
+([ADR-0002](docs/decisions/ADR-0002-rust-only-bindings.md)); the repository is in maintenance mode.
 
 ## Limitations
 
