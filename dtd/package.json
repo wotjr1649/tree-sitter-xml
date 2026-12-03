@@ -1,5 +1,4 @@
 {
-  "main": "../bindings/node/dtd",
   "private": true,
   "type": "module",
   "scripts": {

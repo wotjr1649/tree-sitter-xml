@@ -1,5 +1,4 @@
 {
-  "main": "../bindings/node/xml",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Removed the non-Rust bindings (`bindings/{c,go,node,python,swift}`) and the build files that only served them
+  (CMake, Make, `binding.gyp`, `setup.py`, `pyproject.toml`, `Package.swift`, `go.mod` and similar). `bindings/rust`,
+  the grammar names and the C symbols are unchanged; `src/` is byte-identical. Dependabot now checks monthly
+  (ADR-0002).
+
 ## 1.0.0
 
 The first release made from this repository, continued from tree-sitter-grammars/tree-sitter-xml at commit
