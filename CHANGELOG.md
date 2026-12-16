@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The pinned tree-sitter CLI (`devDependencies.tree-sitter-cli`) moves from 0.27.2 to 0.27.3 and `xml/src` and
+  `dtd/src` are regenerated. The only generated-code difference is the `tree_sitter/array.h` template in each grammar
+  (fixed-width integer types and an overflow-safe `_compare_int`); `parser.c`, `grammar.json` and `node-types.json` are
+  byte-identical. `scripts/compare-cst.mjs` shows identical full CSTs for every corpus input and highlight fixture.
+  Patch class (CLI-pin move with identical trees; no version changes) (#19).
+- AGENTS.md: CLI 0.27.3 also silently skips a corpus entry with a blank line between the test name and its attributes.
+
 ## 1.1.0
 
 - Removed the non-Rust bindings (`bindings/{c,go,node,python,swift}`) and the build files that only served them

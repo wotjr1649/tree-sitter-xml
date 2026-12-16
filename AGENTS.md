@@ -23,7 +23,7 @@ repository's crate (`bindings/rust`). It is in maintenance mode and carries only
   dev-dependency range. Changing the ABI or a
   runtime lower bound needs the owner's approval and a major release.
 - Corpus tests are in `test/corpus`. Write the `:error` / `:language(xml|dtd)` attributes on the lines directly below
-  the test name: CLI 0.27.2 silently skips an entry with a blank line between them. Always check the "Total parses"
+  the test name: CLI 0.27.2 and 0.27.3 silently skip an entry with a blank line between them. Always check the "Total parses"
   count of `tree-sitter test` (CI compares it with the number of entries). `:language(...)` needs a parser-directory
   config; see the "Set up the parser directory" step of `.github/workflows/ci.yml` for the recipe, or pass
   `--config-path` to `tree-sitter test` (`TREE_SITTER_DIR` for `tree-sitter fuzz`).
